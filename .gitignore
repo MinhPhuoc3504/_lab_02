@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Environment Variables (SENSITIVE)
+.env
+
+# LangGraph checkpoints / logs
+checkpoint.json
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
