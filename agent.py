@@ -5,7 +5,8 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage
-from tools import search_flights, search_hotels, calculate_budget
+from langgraph.checkpoint.memory import MemorySaver
+from tools import search_flights, search_hotels, calculate_budget, check_weather
 from dotenv import load_dotenv
 import os
 
@@ -21,7 +22,7 @@ class AgentState(TypedDict):
     messages: Annotated[list, add_messages]
 
 # 3. Khởi tạo LLM và Tools
-tools_list = [search_flights, search_hotels, calculate_budget]
+tools_list = [search_flights, search_hotels, calculate_budget, check_weather]
 llm = ChatOpenAI(model="gpt-4o-mini")
 llm_with_tools = llm.bind_tools(tools_list)
 
@@ -58,7 +59,8 @@ builder.add_conditional_edges("agent", tools_condition)
 builder.add_edge("tools", "agent")
 
 # Compile graph
-graph = builder.compile()
+memory = MemorySaver()
+graph = builder.compile(checkpointer=memory)
 
 # 6. Chat loop
 if __name__ == "__main__":
@@ -83,7 +85,9 @@ if __name__ == "__main__":
             # Hoặc duy trì hội thoại bằng cách truyền state cũ vào (ở đây đơn giản hóa là hội thoại mới mỗi lần gọi, nhưng LangGraph có thể duy trì state)
             # Để demo đúng ReAct Agent, ta thường truyền cả lịch sử messages.
             
-            result = graph.invoke({"messages": [("human", user_input)]})
+            # Sử dụng config với thread_id để lưu trữ bộ nhớ qua các lượt chat
+            config = {"configurable": {"thread_id": "1"}}
+            result = graph.invoke({"messages": [("human", user_input)]}, config=config)
             
             # Lấy tin nhắn cuối cùng từ Agent (không phải lỗi từ tool)
             final_response = result["messages"][-1]

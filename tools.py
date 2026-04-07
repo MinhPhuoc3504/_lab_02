@@ -134,3 +134,24 @@ def calculate_budget(total_budget: int, expenses: str) -> str:
         return result
     except Exception as e:
         return f"Lỗi định dạng expenses. Hãy sử dụng format 'tên=tiền,tên=tiền'. Lỗi cụ thể: {str(e)}"
+
+# Mock Data Thời Tiết
+WEATHER_DB = {
+    "Đà Nẵng": "☀️ Trời nắng đẹp, nhiệt độ 28°C. Rất thích hợp để tắm biển và tham quan.",
+    "Hà Nội": "☁️ Trời nhiều mây, có mưa rào nhẹ về chiều, nhiệt độ 24°C. Nên mang theo ô.",
+    "Hồ Chí Minh": "🌦️ Sáng nắng chiều mưa, nhiệt độ 32°C. Tránh các hoạt động ngoài trời lúc chiều tối.",
+    "Phú Quốc": "☀️ Trời nắng gắt, biển động nhẹ, nhiệt độ 30°C. Thích hợp đi safari và lặn ngắm san hô (cần kiểm tra biển)."
+}
+
+@tool
+def check_weather(city: str) -> str:
+    """
+    Kiểm tra thời tiết hiện tại của một thành phố.
+    Tham số:
+    - city: tên thành phố (VD: 'Đà Nẵng', 'Phú Quốc', 'Hồ Chí Minh')
+    Trả về thông tin thời tiết để tư vấn các hoạt động phù hợp.
+    """
+    weather = WEATHER_DB.get(city)
+    if weather:
+        return f"Thời tiết tại {city}: {weather}"
+    return f"Không có dữ liệu thời tiết cho {city}."
